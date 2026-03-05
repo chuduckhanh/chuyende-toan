@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toán 3 – Các khả năng xảy ra | Chân Trời Sáng Tạo Tập 2 Tr.46</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pri:#6A1B9A;--light-pri:#F3E5F5;--sec:#4A148C;
+  --sure:#1565C0;--light-sure:#E3F2FD;
+  --maybe:#2E7D32;--light-maybe:#E8F5E9;
+  --never:#C62828;--light-never:#FFEBEE;
+  --gold:#F9A825;--gray:#f5f5f5;--dark:#212121;
+}
+body{font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,#4A148C,#6A1B9A);min-height:100vh;color:var(--dark);font-size:22px}
+.screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.top-bar{width:100%;max-width:980px;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.btn-back{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:.88em;transition:.2s}
+.btn-back:hover{background:rgba(255,255,255,.35)}
+.bar-title{color:#fff;font-size:1.4em;font-weight:700;flex:1;text-align:center}
+.score-display{background:rgba(255,255,255,.15);color:#fff;border-radius:20px;padding:6px 18px;font-weight:700;font-size:.88em;white-space:nowrap}
+
+/* HOME */
+.home-header{text-align:center;color:#fff;margin-bottom:28px}
+.home-header h1{font-size:clamp(1.7em,3.5vw,2.7em);font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.3);line-height:1.2}
+.home-header p{font-size:.95em;opacity:.85;margin-top:8px}
+.badge{display:inline-block;background:var(--gold);color:#333;border-radius:20px;padding:4px 14px;font-size:.8em;font-weight:700;margin-top:8px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;width:100%;max-width:980px}
+.menu-card{background:#fff;border-radius:20px;padding:26px 18px;text-align:center;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.menu-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--c,#6A1B9A)}
+.menu-card:hover{transform:translateY(-6px) rotateX(4deg);box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.card-icon{font-size:2.6em;margin-bottom:10px}
+.card-title{font-size:1em;font-weight:700;color:var(--dark);margin-bottom:5px}
+.card-sub{font-size:.78em;color:#666;margin-bottom:8px}
+.card-count{background:var(--gray);border-radius:20px;display:inline-block;padding:2px 12px;font-size:.76em;font-weight:600;color:#555}
+
+/* THREE CONCEPT CARDS */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0;width:100%;max-width:1060px}
+.concept-card{border-radius:18px;padding:22px 16px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.concept-card.sure{background:var(--light-sure);border:3px solid var(--sure)}
+.concept-card.maybe{background:var(--light-maybe);border:3px solid var(--maybe)}
+.concept-card.never{background:var(--light-never);border:3px solid var(--never)}
+.concept-icon{font-size:2.8em;margin-bottom:10px}
+.concept-title{font-size:1.1em;font-weight:800;margin-bottom:8px}
+.concept-card.sure .concept-title{color:var(--sure)}
+.concept-card.maybe .concept-title{color:var(--maybe)}
+.concept-card.never .concept-title{color:var(--never)}
+.concept-ex{font-size:.88em;line-height:1.6;color:#555}
+
+/* THEORY */
+#theoryScreen{background:linear-gradient(135deg,#4A148C,#6A1B9A);align-items:center;overflow-y:auto;padding:24px 20px}
+.theory-box{background:#fff;border-radius:20px;padding:28px;width:100%;max-width:1060px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.theory-box h2{color:var(--pri);font-size:1.45em;margin-bottom:16px;border-bottom:4px solid var(--light-pri);padding-bottom:10px}
+
+/* QUIZ */
+#quizScreen{background:linear-gradient(135deg,#1b5e20,#2e7d32)}
+.quiz-wrapper{width:100%;max-width:960px}
+.progress-bar-wrap{background:rgba(255,255,255,.2);border-radius:10px;height:10px;margin-bottom:18px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .4s}
+.quiz-card{background:#fff;border-radius:20px;padding:30px 34px;box-shadow:0 8px 28px rgba(0,0,0,.2);min-height:440px;display:flex;flex-direction:column;justify-content:space-between}
+.q-num{color:var(--pri);font-size:.88em;font-weight:600;margin-bottom:8px}
+.q-visual{text-align:center;margin-bottom:14px;font-size:2.4em}
+.q-text{font-size:clamp(1.2em,2.4vw,1.6em);font-weight:700;line-height:1.55;color:var(--dark);margin-bottom:18px}
+.q-hint{background:var(--light-pri);border-radius:10px;padding:12px 16px;font-size:.88em;color:var(--pri);margin-bottom:14px;display:none}
+.mc-options{display:grid;grid-template-columns:1fr;gap:12px}
+.mc-btn{background:var(--gray);border:2px solid #e0e0e0;border-radius:14px;padding:16px 20px;font-size:1.05em;cursor:pointer;text-align:left;transition:.2s;font-weight:500;display:flex;align-items:center;gap:12px}
+.mc-btn .opt-badge{border-radius:8px;padding:4px 10px;font-size:.85em;font-weight:700;white-space:nowrap}
+.mc-btn.opt-sure .opt-badge{background:var(--light-sure);color:var(--sure)}
+.mc-btn.opt-maybe .opt-badge{background:var(--light-maybe);color:var(--maybe)}
+.mc-btn.opt-never .opt-badge{background:var(--light-never);color:var(--never)}
+.mc-btn:hover:not(:disabled){background:var(--light-pri);border-color:var(--pri)}
+.mc-btn.correct{background:var(--light-maybe)!important;border-color:var(--maybe)!important;color:var(--maybe)}
+.mc-btn.wrong{background:var(--light-never)!important;border-color:var(--never)!important;color:var(--never)}
+.fill-area{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.fill-input{border:3px solid #bbb;border-radius:12px;padding:16px 20px;font-size:1.5em;width:150px;text-align:center;font-weight:700;transition:.2s}
+.fill-input:focus{outline:none;border-color:var(--pri)}
+.fill-input.correct{border-color:var(--maybe);background:var(--light-maybe);color:var(--maybe)}
+.fill-input.wrong{border-color:var(--never);background:var(--light-never);color:var(--never)}
+.fill-unit{font-size:1em;font-weight:600;color:#555}
+.feedback{border-radius:14px;padding:14px 18px;font-size:1em;margin-top:12px;display:none;animation:popIn .3s ease}
+.feedback.correct{background:var(--light-maybe);border:2px solid var(--maybe);color:var(--maybe)}
+.feedback.wrong{background:var(--light-never);border:2px solid var(--never);color:var(--never)}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.btn-check{background:var(--pri);color:#fff;border:none;border-radius:14px;padding:16px 36px;font-size:1.05em;font-weight:700;cursor:pointer;margin-top:12px;transition:.2s;width:100%}
+.btn-check:hover{background:var(--sec)}
+.btn-check:disabled{background:#bbb;cursor:not-allowed}
+.btn-next{background:var(--maybe);color:#fff;border:none;border-radius:14px;padding:16px 36px;font-size:1.05em;font-weight:700;cursor:pointer;margin-top:10px;transition:.2s;width:100%;display:none}
+
+/* SCORE */
+#scoreScreen{background:linear-gradient(135deg,#F57F17,#F9A825)}
+.score-card{background:#fff;border-radius:24px;padding:48px 36px;text-align:center;width:100%;max-width:600px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.score-emoji{font-size:5em;margin-bottom:14px}
+.score-title{font-size:2em;font-weight:800;color:var(--dark);margin-bottom:8px}
+.score-num{font-size:3.5em;font-weight:900;color:var(--pri);margin:10px 0}
+.score-msg{font-size:1.05em;color:#555;margin-bottom:26px}
+.btn-replay{background:var(--pri);color:#fff;border:none;border-radius:14px;padding:14px 36px;font-size:1em;font-weight:700;cursor:pointer;margin:6px;transition:.2s}
+.btn-replay:hover{transform:scale(1.03)}
+.btn-home{background:var(--gray);color:var(--dark);border:none;border-radius:14px;padding:14px 36px;font-size:1em;font-weight:700;cursor:pointer;margin:6px}
+
+/* GAME: sort into buckets */
+#gameScreen{background:linear-gradient(135deg,#1a237e,#283593);overflow-y:auto;padding:20px}
+.game-area{width:100%;max-width:1020px}
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.bucket{border-radius:18px;padding:16px 12px;min-height:180px;border:3px dashed rgba(255,255,255,.4);transition:.2s;position:relative}
+.bucket.sure-b{background:rgba(21,101,192,.15);border-color:var(--sure)}
+.bucket.maybe-b{background:rgba(46,125,50,.15);border-color:var(--maybe)}
+.bucket.never-b{background:rgba(198,40,40,.15);border-color:var(--never)}
+.bucket-title{font-size:.95em;font-weight:800;text-align:center;padding:8px 10px;border-radius:12px;margin-bottom:12px;color:#fff}
+.bucket.sure-b .bucket-title{background:var(--sure)}
+.bucket.maybe-b .bucket-title{background:var(--maybe)}
+.bucket.never-b .bucket-title{background:var(--never)}
+.bucket-cards{display:flex;flex-direction:column;gap:8px;min-height:80px}
+.placed-card{background:#fff;border-radius:10px;padding:8px 10px;font-size:.82em;font-weight:600;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.15);animation:popIn .3s ease}
+
+/* event cards to sort */
+.event-pool{background:rgba(255,255,255,.1);border-radius:18px;padding:18px;margin-bottom:14px}
+.pool-title{color:#fff;font-size:1em;font-weight:700;margin-bottom:14px;text-align:center}
+.event-cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.event-card{background:#fff;border-radius:14px;padding:14px 18px;cursor:pointer;font-size:.88em;font-weight:600;
+  box-shadow:0 4px 14px rgba(0,0,0,.2);transition:.2s;border:2px solid transparent;display:flex;align-items:center;gap:8px;max-width:260px}
+.event-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.3);border-color:var(--gold)}
+.event-card.selected{border:2px solid var(--gold);background:#fffde7;transform:scale(1.04)}
+.event-card.placed{opacity:.3;pointer-events:none;text-decoration:line-through}
+.event-emoji{font-size:1.6em}
+.score-row{display:flex;justify-content:center;gap:20px;margin-bottom:14px}
+.score-pill{border-radius:20px;padding:8px 20px;font-weight:700;font-size:.95em;color:#fff}
+.sure-pill{background:var(--sure)}.maybe-pill{background:var(--maybe)}.never-pill{background:var(--never)}
+
+#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- HOME -->
+<div id="homeScreen" class="screen active">
+  <div class="home-header">
+    <div style="font-size:3em;margin-bottom:8px">🎲</div>
+    <h1>Các Khả Năng Xảy Ra<br>Của Một Sự Kiện</h1>
+    <p>Toán 3 · Chân Trời Sáng Tạo · Tập 2 · Trang 46</p>
+    <div class="badge">📚 Lớp 3C</div>
+  </div>
+
+  <!-- 3 concept preview -->
+  <div class="concept-row" style="max-width:980px">
+    <div class="concept-card sure">
+      <div class="concept-icon">✅</div>
+      <div class="concept-title">Chắc chắn<br>xảy ra</div>
+      <div class="concept-ex">Luôn luôn đúng, không thể khác</div>
+    </div>
+    <div class="concept-card maybe">
+      <div class="concept-icon">🤔</div>
+      <div class="concept-title">Có thể<br>xảy ra</div>
+      <div class="concept-ex">Đôi khi đúng, đôi khi không</div>
+    </div>
+    <div class="concept-card never">
+      <div class="concept-icon">❌</div>
+      <div class="concept-title">Không thể<br>xảy ra</div>
+      <div class="concept-ex">Không bao giờ đúng</div>
+    </div>
+  </div>
+
+  <div class="menu-grid" style="max-width:980px">
+    <div class="menu-card" style="--c:#6A1B9A" onclick="goScreen('theoryScreen')">
+      <div class="card-icon">📖</div>
+      <div class="card-title">Kiến Thức</div>
+      <div class="card-sub">Ba loại khả năng xảy ra</div>
+      <div class="card-count">📌 Lý thuyết</div>
+    </div>
+    <div class="menu-card" style="--c:#2E7D32" onclick="startQuiz('mc')">
+      <div class="card-icon">✏️</div>
+      <div class="card-title">Trắc Nghiệm</div>
+      <div class="card-sub">Phân loại sự kiện</div>
+      <div class="card-count">6 câu hỏi</div>
+    </div>
+    <div class="menu-card" style="--c:#1565C0" onclick="startQuiz('fill')">
+      <div class="card-icon">🔢</div>
+      <div class="card-title">Điền Số</div>
+      <div class="card-sub">Đếm khả năng xảy ra</div>
+      <div class="card-count">6 câu hỏi</div>
+    </div>
+    <div class="menu-card" style="--c:#1a237e" onclick="goScreen('gameScreen')">
+      <div class="card-icon">🎮</div>
+      <div class="card-title">Phân Loại Sự Kiện</div>
+      <div class="card-sub">Kéo thả sự kiện vào đúng nhóm</div>
+      <div class="card-count">9 sự kiện</div>
+    </div>
+  </div>
+</div>
+
+<!-- THEORY -->
+<div id="theoryScreen" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title">📖 Lý Thuyết</div>
+  </div>
+  <div class="theory-box">
+    <h2>🎲 Ba loại khả năng xảy ra</h2>
+
+    <!-- 3 concept cards big -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0">
+      <div style="background:var(--light-sure);border:3px solid var(--sure);border-radius:16px;padding:20px 14px;text-align:center">
+        <div style="font-size:2.6em;margin-bottom:8px">✅</div>
+        <div style="font-size:1.15em;font-weight:800;color:var(--sure);margin-bottom:10px">Chắc chắn xảy ra</div>
+        <div style="font-size:.88em;line-height:1.65;color:#444">Sự kiện <strong>luôn luôn</strong> xảy ra, không có ngoại lệ.<br><br>🌞 Mặt trời mọc hướng Đông<br>💧 Nước chảy xuống thấp<br>📚 Học sinh lớp 3 học Toán</div>
+      </div>
+      <div style="background:var(--light-maybe);border:3px solid var(--maybe);border-radius:16px;padding:20px 14px;text-align:center">
+        <div style="font-size:2.6em;margin-bottom:8px">🤔</div>
+        <div style="font-size:1.15em;font-weight:800;color:var(--maybe);margin-bottom:10px">Có thể xảy ra</div>
+        <div style="font-size:.88em;line-height:1.65;color:#444">Sự kiện <strong>có thể</strong> xảy ra hoặc <strong>không</strong>, tùy hoàn cảnh.<br><br>🌧️ Ngày mai trời mưa<br>🎲 Tung xúc xắc ra số 5<br>⚽ Đội bóng thắng trận</div>
+      </div>
+      <div style="background:var(--light-never);border:3px solid var(--never);border-radius:16px;padding:20px 14px;text-align:center">
+        <div style="font-size:2.6em;margin-bottom:8px">❌</div>
+        <div style="font-size:1.15em;font-weight:800;color:var(--never);margin-bottom:10px">Không thể xảy ra</div>
+        <div style="font-size:.88em;line-height:1.65;color:#444">Sự kiện <strong>không bao giờ</strong> xảy ra trong thực tế.<br><br>🐟 Cá biết bay trên trời<br>❄️ Nước sôi ở 0°C<br>➕ 5 + 3 = 10</div>
+      </div>
+    </div>
+
+    <!-- SVG spinner illustration -->
+    <div style="background:linear-gradient(135deg,#EDE7F6,#D1C4E9);border-radius:18px;padding:24px;margin:18px 0">
+      <div style="font-size:1.05em;font-weight:700;color:#6A1B9A;margin-bottom:16px;text-align:center">🎡 Ví dụ: Vòng quay may mắn</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center">
+        <!-- Spinner 1: all red = certain -->
+        <div>
+          <svg viewBox="0 0 120 120" style="width:100px;height:100px;display:block;margin:0 auto 10px" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#ef9a9a" stroke="#C62828" stroke-width="4"/>
+            <circle cx="60" cy="60" r="10" fill="#fff" stroke="#C62828" stroke-width="2"/>
+            <line x1="60" y1="6" x2="60" y2="60" stroke="#C62828" stroke-width="3"/>
+            <text x="60" y="44" text-anchor="middle" font-size="11" font-weight="bold" fill="#C62828">ĐỎ</text>
+            <text x="60" y="80" text-anchor="middle" font-size="11" font-weight="bold" fill="#C62828">ĐỎ</text>
+            <text x="30" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#C62828">ĐỎ</text>
+            <text x="90" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#C62828">ĐỎ</text>
+            <!-- arrow -->
+            <polygon points="60,10 55,26 65,26" fill="#333"/>
+          </svg>
+          <div style="background:var(--light-sure);border-radius:10px;padding:8px;font-size:.8em;font-weight:700;color:var(--sure)">✅ Chắc chắn ra màu đỏ</div>
+        </div>
+        <!-- Spinner 2: 3 colors = possible -->
+        <div>
+          <svg viewBox="0 0 120 120" style="width:100px;height:100px;display:block;margin:0 auto 10px" xmlns="http://www.w3.org/2000/svg">
+            <path d="M60,60 L60,6 A54,54 0 0,1 106.8,87 Z" fill="#81C784"/>
+            <path d="M60,60 L106.8,87 A54,54 0 0,1 13.2,87 Z" fill="#64B5F6"/>
+            <path d="M60,60 L13.2,87 A54,54 0 0,1 60,6 Z" fill="#FFB74D"/>
+            <circle cx="60" cy="60" r="10" fill="#fff" stroke="#555" stroke-width="2"/>
+            <polygon points="60,10 55,26 65,26" fill="#333"/>
+          </svg>
+          <div style="background:var(--light-maybe);border-radius:10px;padding:8px;font-size:.8em;font-weight:700;color:var(--maybe)">🤔 Có thể ra xanh, vàng, cam</div>
+        </div>
+        <!-- Spinner 3: no blue but asking blue = impossible -->
+        <div>
+          <svg viewBox="0 0 120 120" style="width:100px;height:100px;display:block;margin:0 auto 10px" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="54" fill="#FFCC80" stroke="#E65100" stroke-width="4"/>
+            <line x1="60" y1="6" x2="60" y2="114" stroke="#E65100" stroke-width="3"/>
+            <text x="38" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">CAM</text>
+            <text x="82" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#E65100">CAM</text>
+            <polygon points="60,10 55,26 65,26" fill="#333"/>
+            <!-- big X on blue -->
+            <text x="60" y="108" text-anchor="middle" font-size="13" font-weight="bold" fill="#C62828">❌ xanh</text>
+          </svg>
+          <div style="background:var(--light-never);border-radius:10px;padding:8px;font-size:.8em;font-weight:700;color:var(--never)">❌ Không thể ra màu xanh</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG bag with balls -->
+    <div style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-radius:18px;padding:24px;margin:16px 0">
+      <div style="font-size:1.05em;font-weight:700;color:#2E7D32;margin-bottom:14px;text-align:center">🎒 Ví dụ: Túi bi</div>
+      <svg viewBox="0 0 600 160" style="width:100%;max-width:640px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+        <!-- Bag 1 -->
+        <path d="M40,40 Q40,20 60,20 L120,20 Q140,20 140,40 L150,140 Q150,155 90,155 Q30,155 30,140 Z" fill="#BDBDBD" stroke="#757575" stroke-width="2"/>
+        <circle cx="60" cy="90" r="16" fill="#ef5350"/><circle cx="90" cy="80" r="16" fill="#ef5350"/>
+        <circle cx="75" cy="112" r="16" fill="#ef5350"/>
+        <text x="90" y="170" text-anchor="middle" font-size="13" font-weight="bold" fill="#C62828">Chỉ có bi đỏ</text>
+        <rect x="30" y="178" width="120" height="26" rx="8" fill="#FFEBEE"/><text x="90" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#C62828">✅ Chắc chắn ra đỏ</text>
+
+        <!-- Bag 2 -->
+        <path d="M230,40 Q230,20 250,20 L310,20 Q330,20 330,40 L340,140 Q340,155 280,155 Q220,155 220,140 Z" fill="#BDBDBD" stroke="#757575" stroke-width="2"/>
+        <circle cx="250" cy="90" r="14" fill="#ef5350"/><circle cx="280" cy="78" r="14" fill="#64B5F6"/>
+        <circle cx="265" cy="112" r="14" fill="#81C784"/>
+        <text x="280" y="170" text-anchor="middle" font-size="13" font-weight="bold" fill="#2E7D32">Đỏ, xanh, lá</text>
+        <rect x="218" y="178" width="124" height="26" rx="8" fill="#E8F5E9"/><text x="280" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#2E7D32">🤔 Có thể ra 3 màu</text>
+
+        <!-- Bag 3 -->
+        <path d="M420,40 Q420,20 440,20 L500,20 Q520,20 520,40 L530,140 Q530,155 470,155 Q410,155 410,140 Z" fill="#BDBDBD" stroke="#757575" stroke-width="2"/>
+        <circle cx="450" cy="90" r="15" fill="#ef5350"/><circle cx="480" cy="80" r="15" fill="#ef5350"/>
+        <circle cx="465" cy="112" r="15" fill="#ef5350"/>
+        <text x="82" y="66" font-size="11" fill="#555"/>
+        <text x="470" y="170" text-anchor="middle" font-size="13" font-weight="bold" fill="#C62828">Chỉ có bi đỏ</text>
+        <rect x="408" y="178" width="124" height="26" rx="8" fill="#FFEBEE"/><text x="470" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#C62828">❌ Không thể ra xanh</text>
+      </svg>
+    </div>
+
+    <div style="background:#fff7e6;border-left:5px solid var(--gold);border-radius:12px;padding:16px 20px;margin:16px 0;font-size:.95em;color:#555">
+      📣 Thầy nhắc nhở: <em>"Khi xét một sự kiện, các em hỏi: Điều này <strong>luôn luôn</strong> đúng? <strong>Không bao giờ</strong> đúng? Hay <strong>đôi khi</strong> đúng?"</em>
+    </div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn-check" style="width:auto;padding:14px 40px" onclick="startQuiz('mc')">🚀 Bắt đầu luyện tập →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title" id="quizTitle">Bài Tập</div>
+    <div class="score-display" id="liveScore">⭐ 0</div>
+  </div>
+  <div class="quiz-wrapper">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div>
+        <div class="q-num" id="qNum"></div>
+        <div class="q-visual" id="qVisual"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-hint" id="qHint"></div>
+        <div id="qOptions"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <div>
+        <button class="btn-check" id="btnCheck" onclick="checkAnswer()">✔ Kiểm tra</button>
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Câu tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCORE -->
+<div id="scoreScreen" class="screen">
+  <div class="score-card">
+    <div class="score-emoji" id="scoreEmoji">🎉</div>
+    <div class="score-title" id="scoreTitle">Xuất sắc!</div>
+    <div class="score-num" id="scoreNum">6/6</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div>
+      <button class="btn-replay" onclick="replayQuiz()">🔄 Làm lại</button>
+      <button class="btn-home" onclick="goScreen('homeScreen')">🏠 Trang chủ</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title">🎮 Phân Loại Sự Kiện</div>
+    <div class="score-display" id="gameScore">✅ 0/9</div>
+  </div>
+  <div class="game-area">
+    <div class="event-pool">
+      <div class="pool-title">👆 Bấm chọn sự kiện → rồi bấm vào nhóm đúng bên dưới</div>
+      <div class="event-cards" id="eventCards"></div>
+    </div>
+    <div class="buckets">
+      <div class="bucket sure-b" id="bucketSure" onclick="dropIntoBucket('sure')">
+        <div class="bucket-title">✅ Chắc chắn xảy ra</div>
+        <div class="bucket-cards" id="cardsSure"></div>
+      </div>
+      <div class="bucket maybe-b" id="bucketMaybe" onclick="dropIntoBucket('maybe')">
+        <div class="bucket-title">🤔 Có thể xảy ra</div>
+        <div class="bucket-cards" id="cardsMaybe"></div>
+      </div>
+      <div class="bucket never-b" id="bucketNever" onclick="dropIntoBucket('never')">
+        <div class="bucket-title">❌ Không thể xảy ra</div>
+        <div class="bucket-cards" id="cardsNever"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// AUDIO
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+function beep(f,d,t="sine"){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d);}
+function playCorrect(){beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(784,.2),240);}
+function playWrong(){beep(220,.3,"square");}
+function playWin(){[523,587,659,698,784].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*130));}
+
+// CONFETTI
+const cv=document.getElementById("confettiCanvas");const ctx2=cv.getContext("2d");let pcs=[];
+function launchConfetti(){cv.width=innerWidth;cv.height=innerHeight;const cols=["#6A1B9A","#2E7D32","#F9A825","#1565C0","#C62828","#fff"];for(let i=0;i<140;i++)pcs.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*7,vy:Math.random()*5+3,color:cols[~~(Math.random()*cols.length)],w:Math.random()*13+5,h:Math.random()*7+3,rot:Math.random()*360,rv:(Math.random()-.5)*9});animC();}
+function animC(){if(!pcs.length)return;ctx2.clearRect(0,0,cv.width,cv.height);pcs=pcs.filter(p=>p.y<cv.height+20);pcs.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;ctx2.save();ctx2.translate(p.x,p.y);ctx2.rotate(p.rot*Math.PI/180);ctx2.fillStyle=p.color;ctx2.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx2.restore();});if(pcs.length)requestAnimationFrame(animC);else ctx2.clearRect(0,0,cv.width,cv.height);}
+
+// NAV
+function goScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="gameScreen")initGame();}
+
+// QUIZ DATA
+const LABELS=["Chắc chắn xảy ra","Có thể xảy ra","Không thể xảy ra"];
+const mcQ=[
+  {vis:"🌞",q:'"Mặt trời mọc ở hướng Đông" là sự kiện:',opts:[0,1,2],ans:0,hint:"Điều này luôn luôn đúng → Chắc chắn xảy ra"},
+  {vis:"🐟",q:'"Cá sống dưới nước biết bay lên trời" là sự kiện:',opts:[0,1,2],ans:2,hint:"Cá không thể bay → Không thể xảy ra"},
+  {vis:"🌧️",q:'"Ngày mai trời có mưa" là sự kiện:',opts:[0,1,2],ans:1,hint:"Có thể mưa, có thể không → Có thể xảy ra"},
+  {vis:"🎲",q:'"Tung 1 xúc xắc 6 mặt, xuất hiện mặt số 4" là sự kiện:',opts:[0,1,2],ans:1,hint:"Mặt số 4 có thể ra hoặc không → Có thể xảy ra"},
+  {vis:"💧",q:'"Nước chảy từ trên cao xuống thấp" là sự kiện:',opts:[0,1,2],ans:0,hint:"Theo quy luật trọng lực, điều này luôn đúng"},
+  {vis:"➕",q:'"5 + 3 = 10" là sự kiện:',opts:[0,1,2],ans:2,hint:"5 + 3 = 8, không bao giờ bằng 10 → Không thể xảy ra"},
+];
+const fillQ=[
+  {vis:"🎡",q:"Vòng quay chỉ có 1 màu đỏ. Số màu CÓ THỂ xuất hiện là:",ans:1,unit:"màu",hint:"Chỉ có 1 màu duy nhất → 1 màu"},
+  {vis:"🎡",q:"Vòng quay có 3 màu: đỏ, xanh, vàng. Số màu CÓ THỂ xuất hiện là:",ans:3,unit:"màu",hint:"Có 3 màu trên vòng → 3 khả năng"},
+  {vis:"🎲",q:"Xúc xắc có 6 mặt (1–6). Số mặt LẺ có thể xuất hiện là:",ans:3,unit:"mặt",hint:"Mặt lẻ: 1, 3, 5 → đếm lại"},
+  {vis:"🎲",q:"Xúc xắc có 6 mặt. Số mặt lớn hơn 4 có thể xuất hiện là:",ans:2,unit:"mặt",hint:"Mặt lớn hơn 4: số 5, số 6"},
+  {vis:"🎒",q:"Túi có 3 bi đỏ và 2 bi xanh, không có màu nào khác. Số màu bi CÓ THỂ lấy ra là:",ans:2,unit:"màu",hint:"Chỉ có 2 màu: đỏ và xanh"},
+  {vis:"🎒",q:"Túi chỉ có bi đỏ. Số khả năng lấy ra được bi XANH là:",ans:0,unit:"khả năng",hint:"Trong túi không có bi xanh → 0 khả năng"},
+];
+
+let qMode="mc",qData=[],qIdx=0,score=0,selected=null;
+function startQuiz(mode){
+  qMode=mode;qData=mode==="mc"?[...mcQ]:[...fillQ];
+  for(let i=qData.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[qData[i],qData[j]]=[qData[j],qData[i]];}
+  qIdx=0;score=0;selected=null;
+  document.getElementById("quizTitle").textContent=mode==="mc"?"✏️ Trắc Nghiệm":"🔢 Điền Số";
+  document.getElementById("liveScore").textContent="⭐ 0";
+  goScreen("quizScreen");renderQ();
+}
+const OPT_CLASSES=["opt-sure","opt-maybe","opt-never"];
+function renderQ(){
+  const q=qData[qIdx],tot=qData.length;
+  document.getElementById("qNum").textContent=`Câu ${qIdx+1} / ${tot}`;
+  document.getElementById("progressFill").style.width=`${(qIdx/tot)*100}%`;
+  document.getElementById("qVisual").textContent=q.vis||"";
+  document.getElementById("qText").textContent=q.q;
+  document.getElementById("qHint").style.display="none";
+  document.getElementById("qHint").textContent="💡 Gợi ý: "+q.hint;
+  document.getElementById("feedback").style.display="none";
+  document.getElementById("btnCheck").disabled=false;
+  document.getElementById("btnCheck").style.display="block";
+  document.getElementById("btnNext").style.display="none";
+  selected=null;
+  if(qMode==="mc"){
+    // shuffle option order
+    const opts=[...q.opts].sort(()=>Math.random()-.5);
+    let html="";
+    opts.forEach((o,i)=>{
+      const badges=["✅","🤔","❌"];
+      html+=`<button class="mc-btn ${OPT_CLASSES[o]}" id="opt${i}" onclick="selMC(${o})">
+        <span class="opt-badge">${badges[o]}</span>${LABELS[o]}</button>`;
+    });
+    document.getElementById("qOptions").innerHTML=html;
+    document.getElementById("btnCheck").disabled=true;
+  } else {
+    document.getElementById("qOptions").innerHTML=`<div class="fill-area"><input type="number" class="fill-input" id="fillAns" placeholder="?" onkeyup="if(event.key==='Enter')checkAnswer()"><span class="fill-unit">${q.unit}</span></div>`;
+    setTimeout(()=>{const el=document.getElementById("fillAns");if(el)el.focus();},100);
+  }
+}
+function selMC(val){
+  document.querySelectorAll(".mc-btn").forEach(b=>{b.style.background="";b.style.borderColor="";});
+  // find button with this value
+  document.querySelectorAll(".mc-btn").forEach(b=>{
+    if(b.getAttribute("onclick")===`selMC(${val})`){b.style.background="#EDE7F6";b.style.borderColor="#6A1B9A";}
+  });
+  selected=val;document.getElementById("btnCheck").disabled=false;
+}
+function checkAnswer(){
+  const q=qData[qIdx];const fb=document.getElementById("feedback");
+  if(qMode==="mc"){
+    if(selected===null)return;
+    document.querySelectorAll(".mc-btn").forEach(b=>{b.disabled=true;b.style.background="";b.style.borderColor="";});
+    const ok=selected===q.ans;
+    // mark correct button green
+    document.querySelectorAll(".mc-btn").forEach(b=>{
+      if(b.getAttribute("onclick")===`selMC(${q.ans})`)b.classList.add("correct");
+      else if(b.getAttribute("onclick")===`selMC(${selected})`&&!ok)b.classList.add("wrong");
+    });
+    if(!ok)playWrong(); else{score++;playCorrect();}
+    fb.className="feedback "+(ok?"correct":"wrong");
+    fb.textContent=ok?"✅ Chính xác! Giỏi lắm!":"❌ Chưa đúng. "+q.hint;
+    document.getElementById("qHint").style.display=ok?"none":"block";
+  } else {
+    const val=parseInt(document.getElementById("fillAns").value);
+    const inp=document.getElementById("fillAns");inp.disabled=true;
+    if(val===q.ans){score++;inp.classList.add("correct");playCorrect();fb.className="feedback correct";fb.textContent="✅ Đúng rồi! Tuyệt vời!";}
+    else{inp.classList.add("wrong");playWrong();fb.className="feedback wrong";fb.textContent=`❌ Chưa đúng. Đáp án: ${q.ans} ${q.unit}. ${q.hint}`;}
+  }
+  document.getElementById("liveScore").textContent=`⭐ ${score}`;
+  fb.style.display="block";
+  document.getElementById("btnCheck").style.display="none";
+  document.getElementById("btnNext").style.display="block";
+}
+function nextQuestion(){qIdx++;if(qIdx>=qData.length)showScore();else renderQ();}
+function showScore(){
+  const tot=qData.length,pct=score/tot;
+  let emoji,title,msg;
+  if(pct===1){emoji="🏆";title="Xuất Sắc!";msg="Trả lời đúng tất cả! Tuyệt vời!";launchConfetti();playWin();}
+  else if(pct>=.7){emoji="🌟";title="Giỏi!";msg=`Đúng ${score}/${tot} câu. Cố gắng thêm nhé!`;playCorrect();}
+  else{emoji="💪";title="Cố Lên!";msg=`Đúng ${score}/${tot} câu. Ôn lại lý thuyết nhé!`;}
+  document.getElementById("scoreEmoji").textContent=emoji;
+  document.getElementById("scoreTitle").textContent=title;
+  document.getElementById("scoreNum").textContent=`${score}/${tot}`;
+  document.getElementById("scoreMsg").textContent=msg;
+  goScreen("scoreScreen");
+}
+function replayQuiz(){startQuiz(qMode);}
+
+// GAME
+const allEvents=[
+  {emoji:"🌞",text:"Mặt trời mọc hướng Đông",cat:"sure"},
+  {emoji:"💧",text:"Nước chảy xuống thấp",cat:"sure"},
+  {emoji:"📚",text:"Học sinh lớp 3 học Toán",cat:"sure"},
+  {emoji:"🌧️",text:"Ngày mai trời mưa",cat:"maybe"},
+  {emoji:"🎲",text:"Tung xúc xắc ra số 6",cat:"maybe"},
+  {emoji:"⚽",text:"Đội bóng thắng trận",cat:"maybe"},
+  {emoji:"🐟",text:"Cá biết bay trên trời",cat:"never"},
+  {emoji:"❄️",text:"Nước sôi ở 0°C",cat:"never"},
+  {emoji:"➕",text:"2 + 2 = 10",cat:"never"},
+];
+let selEvent=null,gmScore=0;
+function initGame(){
+  selEvent=null;gmScore=0;
+  document.getElementById("gameScore").textContent="✅ 0/9";
+  ["Sure","Maybe","Never"].forEach(n=>{document.getElementById("cards"+n).innerHTML="";});
+  const pool=document.getElementById("eventCards");pool.innerHTML="";
+  // shuffle events
+  const evts=[...allEvents].sort(()=>Math.random()-.5);
+  evts.forEach((e,i)=>{
+    pool.innerHTML+=`<div class="event-card" id="ec${i}" onclick="selectEvent(${i})">
+      <span class="event-emoji">${e.emoji}</span><span>${e.text}</span></div>`;
+  });
+  // store shuffled order
+  window._gameEvts=evts;
+}
+function selectEvent(i){
+  if(document.getElementById("ec"+i).classList.contains("placed"))return;
+  document.querySelectorAll(".event-card").forEach(c=>c.classList.remove("selected"));
+  document.getElementById("ec"+i).classList.add("selected");
+  selEvent=i;
+}
+function dropIntoBucket(cat){
+  if(selEvent===null)return;
+  const e=window._gameEvts[selEvent];
+  const el=document.getElementById("ec"+selEvent);
+  if(e.cat===cat){
+    el.classList.remove("selected");el.classList.add("placed");
+    const targetMap={sure:"cardsSure",maybe:"cardsMaybe",never:"cardsNever"};
+    const colorMap={sure:"var(--light-sure)","maybe":"var(--light-maybe)",never:"var(--light-never)"};
+    const div=document.createElement("div");
+    div.className="placed-card";div.style.background=colorMap[cat];
+    div.textContent=e.emoji+" "+e.text;
+    document.getElementById(targetMap[cat]).appendChild(div);
+    gmScore++;playCorrect();
+    document.getElementById("gameScore").textContent=`✅ ${gmScore}/9`;
+    if(gmScore===9){launchConfetti();playWin();setTimeout(()=>alert("🎉 Tuyệt vời! Phân loại đúng tất cả 9 sự kiện!"),400);}
+  } else {
+    el.style.animation="shake .4s";playWrong();
+    setTimeout(()=>{el.style.animation="";el.classList.remove("selected");},450);
+  }
+  selEvent=null;
+}
+// add shake keyframe
+const styleEl=document.createElement("style");
+styleEl.textContent="@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}";
+document.head.appendChild(styleEl);
+initGame();
+</script>
+</body>
+</html>

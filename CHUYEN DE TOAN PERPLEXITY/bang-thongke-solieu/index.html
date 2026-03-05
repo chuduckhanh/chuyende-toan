@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toán 3 – Bảng thống kê số liệu | Chân Trời Sáng Tạo Tập 2 Tr.42</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pri:#E65100;--light-pri:#FFF3E0;--sec:#BF360C;
+  --blue:#1565C0;--light-blue:#E3F2FD;
+  --green:#2E7D32;--light-green:#E8F5E9;
+  --purple:#6A1B9A;--light-purple:#F3E5F5;
+  --teal:#00695C;--light-teal:#E0F2F1;
+  --red:#C62828;--gold:#F9A825;--gray:#f5f5f5;--dark:#212121;
+}
+body{font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,#BF360C,#E65100);min-height:100vh;color:var(--dark);font-size:22px}
+.screen{display:none;min-height:100vh;padding:20px;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.top-bar{width:100%;max-width:980px;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.btn-back{background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:.9em;transition:.2s}
+.btn-back:hover{background:rgba(255,255,255,.35)}
+.bar-title{color:#fff;font-size:1.45em;font-weight:700;flex:1;text-align:center}
+.score-display{background:rgba(255,255,255,.15);color:#fff;border-radius:20px;padding:6px 18px;font-weight:700;font-size:.9em;white-space:nowrap}
+
+/* HOME */
+.home-header{text-align:center;color:#fff;margin-bottom:32px}
+.home-header h1{font-size:clamp(1.8em,4vw,2.8em);font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.home-header p{font-size:1em;opacity:.85;margin-top:8px}
+.badge{display:inline-block;background:var(--gold);color:#333;border-radius:20px;padding:4px 14px;font-size:.8em;font-weight:700;margin-top:8px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;width:100%;max-width:980px}
+.menu-card{background:#fff;border-radius:20px;padding:28px 20px;text-align:center;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.menu-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--c,#E65100)}
+.menu-card:hover{transform:translateY(-6px) rotateX(4deg);box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.card-icon{font-size:2.8em;margin-bottom:12px}
+.card-title{font-size:1.05em;font-weight:700;color:var(--dark);margin-bottom:6px}
+.card-sub{font-size:.8em;color:#666;margin-bottom:10px}
+.card-count{background:var(--gray);border-radius:20px;display:inline-block;padding:3px 12px;font-size:.78em;font-weight:600;color:#555}
+
+/* THEORY */
+#theoryScreen{background:linear-gradient(135deg,#BF360C,#E65100);align-items:center;overflow-y:auto;padding:24px 20px}
+.theory-box{background:#fff;border-radius:20px;padding:30px;width:100%;max-width:1060px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.theory-box h2{color:var(--pri);font-size:1.5em;margin-bottom:16px;border-bottom:4px solid var(--light-pri);padding-bottom:12px}
+.info-card{border-left:6px solid var(--pri);border-radius:14px;padding:20px 22px;margin:14px 0;font-size:1.1em;line-height:1.8;background:var(--light-pri)}
+.info-card .formula{font-size:1.5em;font-weight:900;color:var(--pri);text-align:center;margin:12px 0}
+/* DEMO TABLE */
+.demo-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:1em}
+.demo-table th{background:var(--pri);color:#fff;padding:14px 18px;text-align:center;font-size:1.05em}
+.demo-table td{border:2px solid #ffccbc;padding:14px 18px;text-align:center;font-size:1.05em;font-weight:600}
+.demo-table tr:nth-child(even) td{background:#fff8f5}
+.demo-table tr:nth-child(odd) td{background:#fff}
+.demo-table .highlight{background:#fff9c4!important;color:#E65100;font-size:1.2em}
+.part-label{display:inline-block;border-radius:8px;padding:3px 10px;font-size:.82em;font-weight:700;margin:2px}
+
+/* QUIZ */
+#quizScreen{background:linear-gradient(135deg,#1b5e20,#2e7d32)}
+.quiz-wrapper{width:100%;max-width:960px}
+.progress-bar-wrap{background:rgba(255,255,255,.2);border-radius:10px;height:10px;margin-bottom:18px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--gold);border-radius:10px;transition:width .4s}
+.quiz-card{background:#fff;border-radius:20px;padding:30px 34px;box-shadow:0 8px 28px rgba(0,0,0,.2);min-height:460px;display:flex;flex-direction:column;justify-content:space-between}
+.q-num{color:var(--pri);font-size:.88em;font-weight:600;margin-bottom:8px}
+.q-context{background:var(--light-pri);border-radius:14px;padding:4px;margin-bottom:16px;overflow-x:auto}
+.q-context table{width:100%;border-collapse:collapse;font-size:.95em}
+.q-context th{background:var(--pri);color:#fff;padding:10px 14px;text-align:center}
+.q-context td{border:2px solid #ffccbc;padding:10px 14px;text-align:center;font-weight:600}
+.q-context tr:nth-child(even) td{background:#fff8f5}
+.q-text{font-size:clamp(1.2em,2.5vw,1.6em);font-weight:700;line-height:1.55;color:var(--dark);margin-bottom:18px}
+.q-hint{background:var(--light-pri);border-radius:10px;padding:12px 16px;font-size:.9em;color:var(--pri);margin-bottom:14px;display:none}
+.mc-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mc-btn{background:var(--gray);border:2px solid #e0e0e0;border-radius:14px;padding:16px 20px;font-size:1.05em;cursor:pointer;text-align:left;transition:.2s;font-weight:500}
+.mc-btn:hover:not(:disabled){background:var(--light-pri);border-color:var(--pri)}
+.mc-btn.correct{background:var(--light-green)!important;border-color:var(--green)!important;color:var(--green)}
+.mc-btn.wrong{background:#ffebee!important;border-color:var(--red)!important;color:var(--red)}
+.fill-area{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.fill-input{border:3px solid #bbb;border-radius:12px;padding:16px 20px;font-size:1.5em;width:170px;text-align:center;font-weight:700;transition:.2s}
+.fill-input:focus{outline:none;border-color:var(--pri)}
+.fill-input.correct{border-color:var(--green);background:var(--light-green);color:var(--green)}
+.fill-input.wrong{border-color:var(--red);background:#ffebee;color:var(--red)}
+.fill-unit{font-size:1em;font-weight:600;color:#555}
+.feedback{border-radius:14px;padding:14px 18px;font-size:1em;margin-top:12px;display:none;animation:popIn .3s ease}
+.feedback.correct{background:var(--light-green);border:2px solid var(--green);color:var(--green)}
+.feedback.wrong{background:#ffebee;border:2px solid var(--red);color:var(--red)}
+@keyframes popIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.btn-check{background:var(--pri);color:#fff;border:none;border-radius:14px;padding:16px 36px;font-size:1.05em;font-weight:700;cursor:pointer;margin-top:12px;transition:.2s;width:100%}
+.btn-check:hover{background:var(--sec)}
+.btn-check:disabled{background:#bbb;cursor:not-allowed}
+.btn-next{background:var(--green);color:#fff;border:none;border-radius:14px;padding:16px 36px;font-size:1.05em;font-weight:700;cursor:pointer;margin-top:10px;transition:.2s;width:100%;display:none}
+.btn-next:hover{background:#388E3C}
+
+/* SCORE */
+#scoreScreen{background:linear-gradient(135deg,#F57F17,#F9A825)}
+.score-card{background:#fff;border-radius:24px;padding:48px 36px;text-align:center;width:100%;max-width:600px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.score-emoji{font-size:5em;margin-bottom:16px}
+.score-title{font-size:2em;font-weight:800;color:var(--dark);margin-bottom:8px}
+.score-num{font-size:3.5em;font-weight:900;color:var(--pri);margin:10px 0}
+.score-msg{font-size:1.1em;color:#555;margin-bottom:28px}
+.btn-replay{background:var(--pri);color:#fff;border:none;border-radius:14px;padding:16px 40px;font-size:1.1em;font-weight:700;cursor:pointer;margin:6px;transition:.2s}
+.btn-replay:hover{transform:scale(1.03)}
+.btn-home{background:var(--gray);color:var(--dark);border:none;border-radius:14px;padding:16px 40px;font-size:1.1em;font-weight:700;cursor:pointer;margin:6px}
+
+/* GAME */
+#gameScreen{background:linear-gradient(135deg,#1a237e,#283593)}
+.game-area{width:100%;max-width:980px}
+.game-card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 8px 28px rgba(0,0,0,.2);margin-bottom:14px}
+.game-table-wrap{overflow-x:auto;margin-bottom:20px}
+.game-tbl{width:100%;border-collapse:collapse;font-size:1em}
+.game-tbl th{background:var(--blue);color:#fff;padding:14px 16px;text-align:center}
+.game-tbl td{border:2px solid #bbdefb;padding:14px 16px;text-align:center;font-weight:600}
+.game-tbl .blank-cell{background:#fff9c4;cursor:pointer;min-width:80px}
+.game-tbl .blank-cell.filled{background:var(--light-green);color:var(--green)}
+.game-tbl .blank-cell.wrong-cell{background:#ffebee;color:var(--red);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chip-pool{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.num-chip{background:var(--light-blue);border:2px solid var(--blue);border-radius:30px;padding:12px 24px;font-size:1.1em;font-weight:700;cursor:pointer;color:var(--blue);transition:.2s;user-select:none}
+.num-chip:hover{background:var(--blue);color:#fff}
+.num-chip.used{opacity:.3;pointer-events:none;text-decoration:line-through}
+.game-hint{background:var(--light-pri);border-radius:10px;padding:12px 16px;font-size:.9em;color:var(--pri);margin-bottom:12px;text-align:center}
+
+#confettiCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ===== HOME ===== -->
+<div id="homeScreen" class="screen active">
+  <div class="home-header">
+    <div style="font-size:3em;margin-bottom:8px">📊</div>
+    <h1>Bảng Thống Kê Số Liệu</h1>
+    <p>Toán 3 · Chân Trời Sáng Tạo · Tập 2 · Trang 42</p>
+    <div class="badge">📚 Lớp 3C</div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-card" style="--c:#E65100" onclick="goScreen('theoryScreen')">
+      <div class="card-icon">📖</div>
+      <div class="card-title">Kiến Thức</div>
+      <div class="card-sub">Cách đọc & phân tích bảng</div>
+      <div class="card-count">📌 Lý thuyết</div>
+    </div>
+    <div class="menu-card" style="--c:#2E7D32" onclick="startQuiz('mc')">
+      <div class="card-icon">✏️</div>
+      <div class="card-title">Trắc Nghiệm</div>
+      <div class="card-sub">Đọc bảng & chọn đáp án</div>
+      <div class="card-count">6 câu hỏi</div>
+    </div>
+    <div class="menu-card" style="--c:#1565C0" onclick="startQuiz('fill')">
+      <div class="card-icon">🔢</div>
+      <div class="card-title">Điền Số Vào Ô</div>
+      <div class="card-sub">Tính toán từ bảng số liệu</div>
+      <div class="card-count">6 câu hỏi</div>
+    </div>
+    <div class="menu-card" style="--c:#6A1B9A" onclick="goScreen('gameScreen')">
+      <div class="card-icon">🎮</div>
+      <div class="card-title">Hoàn Thành Bảng</div>
+      <div class="card-sub">Điền số còn thiếu vào bảng</div>
+      <div class="card-count">8 ô trống</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== THEORY ===== -->
+<div id="theoryScreen" class="screen" style="overflow-y:auto;padding:24px 20px">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title">📖 Lý Thuyết</div>
+  </div>
+
+  <div class="theory-box">
+    <h2>📊 Bảng thống kê số liệu là gì?</h2>
+    <div class="info-card">
+      <strong>Bảng thống kê số liệu</strong> là bảng ghi lại thông tin, số lượng của nhiều đối tượng theo thứ tự rõ ràng, giúp ta dễ dàng so sánh và tìm thông tin.
+    </div>
+    <!-- SVG 1: parts of table -->
+    <div style="background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border-radius:18px;padding:24px;margin:18px 0;text-align:center">
+      <div style="font-size:1.05em;font-weight:700;color:#E65100;margin-bottom:16px">🔍 Các thành phần của bảng thống kê</div>
+      <svg viewBox="0 0 620 260" style="width:100%;max-width:680px;height:auto" xmlns="http://www.w3.org/2000/svg">
+        <!-- Title -->
+        <rect x="10" y="8" width="600" height="36" rx="8" fill="#E65100"/>
+        <text x="310" y="32" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">Số cây trồng được của 4 tổ</text>
+        <!-- Header row -->
+        <rect x="10" y="48" width="150" height="44" fill="#BF360C"/>
+        <rect x="164" y="48" width="110" height="44" fill="#BF360C"/>
+        <rect x="278" y="48" width="110" height="44" fill="#BF360C"/>
+        <rect x="392" y="48" width="110" height="44" fill="#BF360C"/>
+        <rect x="506" y="48" width="104" height="44" fill="#BF360C"/>
+        <text x="85" y="76" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Tổ</text>
+        <text x="219" y="76" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Tổ 1</text>
+        <text x="333" y="76" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Tổ 2</text>
+        <text x="447" y="76" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Tổ 3</text>
+        <text x="558" y="76" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">Tổ 4</text>
+        <!-- Data row -->
+        <rect x="10" y="96" width="150" height="48" fill="#FFF3E0" stroke="#ffccbc" stroke-width="2"/>
+        <rect x="164" y="96" width="110" height="48" fill="#fff" stroke="#ffccbc" stroke-width="2"/>
+        <rect x="278" y="96" width="110" height="48" fill="#fff9c4" stroke="#ffccbc" stroke-width="2"/>
+        <rect x="392" y="96" width="110" height="48" fill="#fff" stroke="#ffccbc" stroke-width="2"/>
+        <rect x="506" y="96" width="104" height="48" fill="#fff" stroke="#ffccbc" stroke-width="2"/>
+        <text x="85" y="126" text-anchor="middle" font-size="14" font-weight="bold" fill="#E65100">Số cây</text>
+        <text x="219" y="126" text-anchor="middle" font-size="20" font-weight="bold" fill="#1565C0">8</text>
+        <text x="333" y="126" text-anchor="middle" font-size="20" font-weight="bold" fill="#E65100">12</text>
+        <text x="447" y="126" text-anchor="middle" font-size="20" font-weight="bold" fill="#1565C0">6</text>
+        <text x="558" y="126" text-anchor="middle" font-size="20" font-weight="bold" fill="#1565C0">10</text>
+        <!-- Annotations -->
+        <line x1="310" y1="44" x2="310" y2="10" stroke="#2E7D32" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="310" y="8" text-anchor="middle" font-size="12" fill="#2E7D32">← Tên bảng</text>
+        <line x1="85" y1="48" x2="85" y2="152" stroke="#9C27B0" stroke-width="2" stroke-dasharray="5,3"/>
+        <rect x="2" y="156" width="74" height="24" rx="6" fill="#F3E5F5"/>
+        <text x="39" y="173" text-anchor="middle" font-size="12" fill="#9C27B0" font-weight="bold">Hàng tiêu đề</text>
+        <line x1="333" y1="144" x2="333" y2="165" stroke="#E65100" stroke-width="2.5"/>
+        <rect x="280" y="165" width="106" height="24" rx="6" fill="#FFF9C4"/>
+        <text x="333" y="182" text-anchor="middle" font-size="12" fill="#E65100" font-weight="bold">Số liệu lớn nhất</text>
+        <text x="310" y="220" text-anchor="middle" font-size="13" fill="#555">Mỗi cột là thông tin của 1 đối tượng · Mỗi hàng là 1 loại thông tin</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="theory-box">
+    <h2>📋 Bảng ví dụ: Số cây trồng được</h2>
+    <table class="demo-table">
+      <tr><th>Tổ</th><th>Tổ 1</th><th>Tổ 2</th><th>Tổ 3</th><th>Tổ 4</th></tr>
+      <tr><td>Số cây</td><td>8</td><td class="highlight">12</td><td>6</td><td>10</td></tr>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+      <div style="background:var(--light-green);border-radius:12px;padding:14px;border-left:5px solid var(--green)">
+        <div style="font-weight:700;color:var(--green);margin-bottom:6px">📈 Nhiều nhất</div>
+        <div style="font-size:1.05em">Tổ 2 trồng được <strong>12 cây</strong> → nhiều nhất</div>
+      </div>
+      <div style="background:#ffebee;border-radius:12px;padding:14px;border-left:5px solid var(--red)">
+        <div style="font-weight:700;color:var(--red);margin-bottom:6px">📉 Ít nhất</div>
+        <div style="font-size:1.05em">Tổ 3 trồng được <strong>6 cây</strong> → ít nhất</div>
+      </div>
+      <div style="background:var(--light-blue);border-radius:12px;padding:14px;border-left:5px solid var(--blue)">
+        <div style="font-weight:700;color:var(--blue);margin-bottom:6px">➕ Tổng cộng</div>
+        <div style="font-size:1.05em">8 + 12 + 6 + 10 = <strong>36 cây</strong></div>
+      </div>
+      <div style="background:var(--light-teal);border-radius:12px;padding:14px;border-left:5px solid var(--teal)">
+        <div style="font-weight:700;color:var(--teal);margin-bottom:6px">↔️ So sánh</div>
+        <div style="font-size:1.05em">Tổ 2 hơn Tổ 3: 12 − 6 = <strong>6 cây</strong></div>
+      </div>
+    </div>
+    <div style="background:#fff7e6;border-left:5px solid var(--gold);border-radius:12px;padding:16px 20px;margin:18px 0;font-size:.95em;color:#555">
+      📣 Thầy nhắc nhở: <em>"Khi đọc bảng thống kê, các em cần xem tên cột, tên hàng rồi mới đọc số liệu trong ô."</em>
+    </div>
+
+    <!-- SVG 2: real life context -->
+    <div style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-radius:18px;padding:22px;margin:16px 0;text-align:center">
+      <div style="font-size:1.05em;font-weight:700;color:#2E7D32;margin-bottom:14px">🌏 Ví dụ thực tế: Đếm đồ vật & ghi vào bảng</div>
+      <svg viewBox="0 0 600 180" style="width:100%;max-width:640px;height:auto" xmlns="http://www.w3.org/2000/svg">
+        <!-- objects -->
+        <text x="50" y="60" font-size="36">📗</text><text x="100" y="60" font-size="36">📗</text>
+        <text x="150" y="60" font-size="36">📗</text><text x="200" y="60" font-size="36">📗</text>
+        <text x="50" y="110" font-size="30">✏️</text><text x="90" y="110" font-size="30">✏️</text>
+        <text x="130" y="110" font-size="30">✏️</text>
+        <text x="50" y="155" font-size="28">📐</text><text x="88" y="155" font-size="28">📐</text>
+        <text x="126" y="155" font-size="28">📐</text><text x="164" y="155" font-size="28">📐</text>
+        <text x="202" y="155" font-size="28">📐</text>
+        <!-- Arrow -->
+        <text x="265" y="100" font-size="44" fill="#E65100">→</text>
+        <!-- mini table -->
+        <rect x="330" y="20" width="250" height="150" rx="10" fill="#F1F8E9" stroke="#43A047" stroke-width="2"/>
+        <text x="455" y="46" text-anchor="middle" font-size="14" font-weight="bold" fill="#2E7D32">Đồ dùng học tập</text>
+        <line x1="330" y1="55" x2="580" y2="55" stroke="#43A047" stroke-width="1.5"/>
+        <line x1="450" y1="20" x2="450" y2="170" stroke="#43A047" stroke-width="1.5"/>
+        <text x="390" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#555">Loại</text>
+        <text x="515" y="78" text-anchor="middle" font-size="13" font-weight="bold" fill="#555">Số lượng</text>
+        <line x1="330" y1="85" x2="580" y2="85" stroke="#c8e6c9" stroke-width="1"/>
+        <text x="390" y="110" text-anchor="middle" font-size="20">📗</text>
+        <text x="515" y="113" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">4</text>
+        <line x1="330" y1="120" x2="580" y2="120" stroke="#c8e6c9" stroke-width="1"/>
+        <text x="390" y="144" text-anchor="middle" font-size="20">✏️</text>
+        <text x="515" y="147" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">3</text>
+        <line x1="330" y1="155" x2="580" y2="155" stroke="#c8e6c9" stroke-width="1"/>
+        <text x="390" y="170" text-anchor="middle" font-size="17">📐</text>
+        <text x="515" y="170" text-anchor="middle" font-size="18" font-weight="bold" fill="#1565C0">5</text>
+      </svg>
+    </div>
+    <div style="text-align:center;margin-top:18px">
+      <button class="btn-check" style="width:auto;padding:14px 40px" onclick="startQuiz('mc')">🚀 Bắt đầu luyện tập →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quizScreen" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title" id="quizTitle">Bài Tập</div>
+    <div class="score-display" id="liveScore">⭐ 0</div>
+  </div>
+  <div class="quiz-wrapper">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="quiz-card">
+      <div>
+        <div class="q-num" id="qNum"></div>
+        <div class="q-context" id="qContext"></div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-hint" id="qHint"></div>
+        <div id="qOptions"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+      <div>
+        <button class="btn-check" id="btnCheck" onclick="checkAnswer()">✔ Kiểm tra</button>
+        <button class="btn-next" id="btnNext" onclick="nextQuestion()">Câu tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCORE ===== -->
+<div id="scoreScreen" class="screen">
+  <div class="score-card">
+    <div class="score-emoji" id="scoreEmoji">🎉</div>
+    <div class="score-title" id="scoreTitle">Xuất sắc!</div>
+    <div class="score-num" id="scoreNum">6/6</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div>
+      <button class="btn-replay" onclick="replayQuiz()">🔄 Làm lại</button>
+      <button class="btn-home" onclick="goScreen('homeScreen')">🏠 Trang chủ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="gameScreen" class="screen" style="overflow-y:auto;padding:20px">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goScreen('homeScreen')">← Trang chủ</button>
+    <div class="bar-title">🎮 Hoàn Thành Bảng</div>
+    <div class="score-display" id="gameScore">✅ 0/8</div>
+  </div>
+  <div class="game-area">
+    <div class="game-card">
+      <div class="game-hint" id="gameHintBox">👆 Bấm vào ô <strong style="color:#E65100">?</strong> rồi chọn số phù hợp bên dưới!</div>
+      <div class="game-table-wrap">
+        <div style="font-size:1em;font-weight:700;color:#1565C0;text-align:center;margin-bottom:10px">📋 Bảng: Số học sinh tham gia hoạt động</div>
+        <table class="game-tbl" id="gameTbl">
+          <tr>
+            <th>Hoạt động</th><th>Thể dục</th><th>Vẽ</th><th>Âm nhạc</th><th>Đọc sách</th><th>Cờ vua</th>
+          </tr>
+          <tr id="gameRow1">
+            <td style="background:#E3F2FD;font-weight:700;color:#1565C0">Lớp 3A</td>
+            <td id="g00">12</td><td id="g01" class="blank-cell" onclick="selectBlank('g01')">?</td>
+            <td id="g02">9</td><td id="g03" class="blank-cell" onclick="selectBlank('g03')">?</td>
+            <td id="g04">7</td>
+          </tr>
+          <tr id="gameRow2">
+            <td style="background:#E3F2FD;font-weight:700;color:#1565C0">Lớp 3B</td>
+            <td id="g10" class="blank-cell" onclick="selectBlank('g10')">?</td><td id="g11">11</td>
+            <td id="g12" class="blank-cell" onclick="selectBlank('g12')">?</td><td id="g13">13</td>
+            <td id="g14" class="blank-cell" onclick="selectBlank('g14')">?</td>
+          </tr>
+          <tr id="gameRow3">
+            <td style="background:#E3F2FD;font-weight:700;color:#1565C0">Lớp 3C</td>
+            <td id="g20" class="blank-cell" onclick="selectBlank('g20')">?</td><td id="g21">8</td>
+            <td id="g22">14</td><td id="g23" class="blank-cell" onclick="selectBlank('g23')">?</td>
+            <td id="g24">10</td>
+          </tr>
+        </table>
+      </div>
+      <div style="font-size:.9em;color:#888;margin-bottom:10px;text-align:center">Chọn số cần điền:</div>
+      <div class="chip-pool" id="chipPool"></div>
+    </div>
+    <div class="game-card" style="background:#f9f9f9">
+      <div style="font-size:1em;font-weight:700;color:#E65100;margin-bottom:10px">💡 Gợi ý từ bảng:</div>
+      <div style="font-size:.92em;line-height:1.8;color:#555" id="gameClues"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// AUDIO
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+function beep(f,d,t="sine"){const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d);}
+function playCorrect(){beep(523,.1);setTimeout(()=>beep(659,.1),120);setTimeout(()=>beep(784,.2),240);}
+function playWrong(){beep(220,.3,"square");}
+function playWin(){[523,587,659,698,784].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*130));}
+
+// CONFETTI
+const cv=document.getElementById("confettiCanvas");const ctx2=cv.getContext("2d");let pcs=[];
+function launchConfetti(){cv.width=innerWidth;cv.height=innerHeight;const cols=["#E65100","#2E7D32","#F9A825","#1565C0","#9C27B0","#fff"];for(let i=0;i<130;i++)pcs.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*6,vy:Math.random()*5+3,color:cols[~~(Math.random()*cols.length)],w:Math.random()*12+5,h:Math.random()*6+3,rot:Math.random()*360,rv:(Math.random()-.5)*8});animC();}
+function animC(){if(!pcs.length)return;ctx2.clearRect(0,0,cv.width,cv.height);pcs=pcs.filter(p=>p.y<cv.height+20);pcs.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;ctx2.save();ctx2.translate(p.x,p.y);ctx2.rotate(p.rot*Math.PI/180);ctx2.fillStyle=p.color;ctx2.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx2.restore();});if(pcs.length)requestAnimationFrame(animC);else ctx2.clearRect(0,0,cv.width,cv.height);}
+
+// NAV
+function goScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="gameScreen")initGame();}
+
+// TABLE HTML helpers
+const tbl1=`<table style="width:100%;border-collapse:collapse;font-size:.9em">
+  <tr><th style="background:#E65100;color:#fff;padding:8px 10px">Tổ</th><th style="background:#E65100;color:#fff;padding:8px 10px">Tổ 1</th><th style="background:#E65100;color:#fff;padding:8px 10px">Tổ 2</th><th style="background:#E65100;color:#fff;padding:8px 10px">Tổ 3</th><th style="background:#E65100;color:#fff;padding:8px 10px">Tổ 4</th></tr>
+  <tr><td style="border:1.5px solid #ffccbc;padding:8px 10px;font-weight:600">Số cây</td><td style="border:1.5px solid #ffccbc;padding:8px 10px;text-align:center;font-weight:700">8</td><td style="border:1.5px solid #ffccbc;padding:8px 10px;text-align:center;font-weight:700;background:#fff9c4">12</td><td style="border:1.5px solid #ffccbc;padding:8px 10px;text-align:center;font-weight:700">6</td><td style="border:1.5px solid #ffccbc;padding:8px 10px;text-align:center;font-weight:700">10</td></tr>
+</table>`;
+
+const tbl2=`<table style="width:100%;border-collapse:collapse;font-size:.9em">
+  <tr><th style="background:#1565C0;color:#fff;padding:8px 10px">Môn</th><th style="background:#1565C0;color:#fff;padding:8px 10px">Toán</th><th style="background:#1565C0;color:#fff;padding:8px 10px">TV</th><th style="background:#1565C0;color:#fff;padding:8px 10px">Anh</th><th style="background:#1565C0;color:#fff;padding:8px 10px">Đạo Đức</th></tr>
+  <tr><td style="border:1.5px solid #bbdefb;padding:8px 10px;font-weight:600">Điểm 10</td><td style="border:1.5px solid #bbdefb;padding:8px 10px;text-align:center;font-weight:700">7</td><td style="border:1.5px solid #bbdefb;padding:8px 10px;text-align:center;font-weight:700">9</td><td style="border:1.5px solid #bbdefb;padding:8px 10px;text-align:center;font-weight:700">5</td><td style="border:1.5px solid #bbdefb;padding:8px 10px;text-align:center;font-weight:700;background:#fff9c4">11</td></tr>
+</table>`;
+
+// QUIZ DATA
+const mcQ=[
+  {ctx:tbl1,q:"Tổ nào trồng được nhiều cây nhất?",opts:["Tổ 1","Tổ 2","Tổ 3","Tổ 4"],ans:1,hint:"Nhìn vào hàng 'Số cây', tìm số lớn nhất"},
+  {ctx:tbl1,q:"Tổ nào trồng được ít cây nhất?",opts:["Tổ 1","Tổ 2","Tổ 3","Tổ 4"],ans:2,hint:"Nhìn vào hàng 'Số cây', tìm số nhỏ nhất"},
+  {ctx:tbl1,q:"Tổng số cây 4 tổ trồng được là:",opts:["34 cây","36 cây","38 cây","32 cây"],ans:1,hint:"8 + 12 + 6 + 10 = ?"},
+  {ctx:tbl1,q:"Tổ 2 trồng nhiều hơn Tổ 3 bao nhiêu cây?",opts:["4 cây","8 cây","6 cây","2 cây"],ans:2,hint:"12 − 6 = ?"},
+  {ctx:tbl2,q:"Môn nào có nhiều điểm 10 nhất?",opts:["Toán","Tiếng Việt","Anh","Đạo Đức"],ans:3,hint:"Tìm số lớn nhất trong hàng 'Điểm 10'"},
+  {ctx:tbl2,q:"Tổng điểm 10 của Toán và Tiếng Việt là:",opts:["14","18","16","12"],ans:2,hint:"7 + 9 = ?"},
+];
+const fillQ=[
+  {ctx:tbl1,q:"Tổ 1 và Tổ 4 trồng được tổng cộng bao nhiêu cây?",ans:18,unit:"cây",hint:"8 + 10 = ?"},
+  {ctx:tbl1,q:"Tổ 4 trồng nhiều hơn Tổ 3 bao nhiêu cây?",ans:4,unit:"cây",hint:"10 − 6 = ?"},
+  {ctx:tbl1,q:"Có bao nhiêu tổ trồng được hơn 9 cây?",ans:2,unit:"tổ",hint:"Tổ 2: 12 cây, Tổ 4: 10 cây → đếm xem"},
+  {ctx:tbl2,q:"Môn Anh ít hơn Tiếng Việt bao nhiêu điểm 10?",ans:4,unit:"điểm",hint:"9 − 5 = ?"},
+  {ctx:tbl2,q:"Tổng điểm 10 của cả 4 môn là:",ans:32,unit:"điểm",hint:"7 + 9 + 5 + 11 = ?"},
+  {ctx:tbl2,q:"Có bao nhiêu môn có ít hơn 8 điểm 10?",ans:2,unit:"môn",hint:"Toán: 7, Anh: 5 → đếm các môn có số < 8"},
+];
+
+let qMode="mc",qData=[],qIdx=0,score=0,selected=null;
+function startQuiz(mode){
+  qMode=mode;qData=mode==="mc"?[...mcQ]:[...fillQ];
+  for(let i=qData.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[qData[i],qData[j]]=[qData[j],qData[i]];}
+  qIdx=0;score=0;selected=null;
+  document.getElementById("quizTitle").textContent=mode==="mc"?"✏️ Trắc Nghiệm":"🔢 Điền Số";
+  document.getElementById("liveScore").textContent="⭐ 0";
+  goScreen("quizScreen");renderQ();
+}
+function renderQ(){
+  const q=qData[qIdx],tot=qData.length;
+  document.getElementById("qNum").textContent=`Câu ${qIdx+1} / ${tot}`;
+  document.getElementById("progressFill").style.width=`${(qIdx/tot)*100}%`;
+  document.getElementById("qContext").innerHTML=q.ctx;
+  document.getElementById("qText").textContent=q.q;
+  document.getElementById("qHint").style.display="none";
+  document.getElementById("qHint").textContent="💡 Gợi ý: "+q.hint;
+  document.getElementById("feedback").style.display="none";
+  document.getElementById("btnCheck").disabled=false;
+  document.getElementById("btnCheck").style.display="block";
+  document.getElementById("btnNext").style.display="none";
+  selected=null;
+  if(qMode==="mc"){
+    let html='<div class="mc-options">';
+    q.opts.forEach((o,i)=>html+=`<button class="mc-btn" id="opt${i}" onclick="selMC(${i})">${o}</button>`);
+    document.getElementById("qOptions").innerHTML=html+"</div>";
+    document.getElementById("btnCheck").disabled=true;
+  } else {
+    document.getElementById("qOptions").innerHTML=`<div class="fill-area"><input type="number" class="fill-input" id="fillAns" placeholder="?" onkeyup="if(event.key==='Enter')checkAnswer()"><span class="fill-unit">${q.unit}</span></div>`;
+    setTimeout(()=>{const el=document.getElementById("fillAns");if(el)el.focus();},100);
+  }
+}
+function selMC(i){document.querySelectorAll(".mc-btn").forEach(b=>{b.style.background="";b.style.borderColor="";});document.getElementById("opt"+i).style.background="#FFF3E0";document.getElementById("opt"+i).style.borderColor="#E65100";selected=i;document.getElementById("btnCheck").disabled=false;}
+function checkAnswer(){
+  const q=qData[qIdx];const fb=document.getElementById("feedback");
+  if(qMode==="mc"){
+    if(selected===null)return;
+    document.querySelectorAll(".mc-btn").forEach(b=>{b.disabled=true;b.style.background="";b.style.borderColor="";});
+    const ok=selected===q.ans;
+    document.getElementById("opt"+q.ans).classList.add("correct");
+    if(!ok){document.getElementById("opt"+selected).classList.add("wrong");playWrong();}
+    else{score++;playCorrect();}
+    fb.className="feedback "+(ok?"correct":"wrong");
+    fb.textContent=ok?"✅ Chính xác! Giỏi lắm!":"❌ Chưa đúng. "+q.hint;
+    document.getElementById("qHint").style.display=ok?"none":"block";
+  } else {
+    const val=parseInt(document.getElementById("fillAns").value);
+    const inp=document.getElementById("fillAns");inp.disabled=true;
+    if(val===q.ans){score++;inp.classList.add("correct");playCorrect();fb.className="feedback correct";fb.textContent="✅ Đúng rồi! Tuyệt vời!";}
+    else{inp.classList.add("wrong");playWrong();fb.className="feedback wrong";fb.textContent=`❌ Chưa đúng. Đáp án: ${q.ans} ${q.unit}. ${q.hint}`;}
+  }
+  document.getElementById("liveScore").textContent=`⭐ ${score}`;
+  fb.style.display="block";
+  document.getElementById("btnCheck").style.display="none";
+  document.getElementById("btnNext").style.display="block";
+}
+function nextQuestion(){qIdx++;if(qIdx>=qData.length)showScore();else renderQ();}
+function showScore(){
+  const tot=qData.length,pct=score/tot;
+  let emoji,title,msg;
+  if(pct===1){emoji="🏆";title="Xuất Sắc!";msg="Trả lời đúng tất cả! Tuyệt vời!";launchConfetti();playWin();}
+  else if(pct>=.7){emoji="🌟";title="Giỏi!";msg=`Đúng ${score}/${tot} câu. Cố gắng thêm nhé!`;playCorrect();}
+  else{emoji="💪";title="Cố Lên!";msg=`Đúng ${score}/${tot} câu. Ôn lại lý thuyết nhé!`;}
+  document.getElementById("scoreEmoji").textContent=emoji;
+  document.getElementById("scoreTitle").textContent=title;
+  document.getElementById("scoreNum").textContent=`${score}/${tot}`;
+  document.getElementById("scoreMsg").textContent=msg;
+  goScreen("scoreScreen");
+}
+function replayQuiz(){startQuiz(qMode);}
+
+// GAME: complete the table
+// Full table: Lớp 3A: Thể dục=12, Vẽ=15, Âm nhạc=9, Đọc sách=6,  Cờ vua=7
+//            Lớp 3B: Thể dục=10, Vẽ=11, Âm nhạc=8,  Đọc sách=13, Cờ vua=5
+//            Lớp 3C: Thể dục=14, Vẽ=8,  Âm nhạc=14, Đọc sách=11, Cờ vua=10
+const gameAnswers={g01:15,g03:6,g10:10,g12:8,g14:5,g20:14,g23:11};
+// Note: only 7 blanks -> add one more -> g22 already =14, let me use g23=11
+// Re-check: blanks are g01,g03,g10,g12,g14,g20,g23 = 7. Let me add g24 -> wait g24 is set to 10 as fixed
+// Actually I declared 8 blanks in score display. Let me count: g01,g03,g10,g12,g14,g20,g23 = 7
+// Let me add one more blank. Change display to 0/7
+const allGameAnswers={g01:15,g03:6,g10:10,g12:8,g14:5,g20:14,g23:11};
+const chips=[5,6,8,10,11,14,15];
+let selectedBlank=null,gmFilled=0,gmTotal=7;
+
+function initGame(){
+  selectedBlank=null;gmFilled=0;
+  document.getElementById("gameScore").textContent=`✅ 0/${gmTotal}`;
+  // Reset cells
+  Object.keys(allGameAnswers).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent="?";el.classList.remove("filled","wrong-cell");el.classList.add("blank-cell");el.style.color="";}
+  });
+  // Build chips
+  const pool=document.getElementById("chipPool");pool.innerHTML="";
+  const chipCount={};chips.forEach(v=>{chipCount[v]=(chipCount[v]||0)+1;});
+  // count needed
+  const neededCount={};Object.values(allGameAnswers).forEach(v=>{neededCount[v]=(neededCount[v]||0)+1;});
+  Object.entries(neededCount).sort(()=>Math.random()-.5).forEach(([v,cnt])=>{
+    for(let i=0;i<cnt;i++) pool.innerHTML+=`<div class="num-chip" id="chip_${v}_${i}" onclick="fillBlank(${v})">${v}</div>`;
+  });
+  // Clues
+  document.getElementById("gameClues").innerHTML=`
+    • Lớp 3A: Tổng số HS tham gia Thể dục + Vẽ = <strong>27</strong><br>
+    • Lớp 3A: HS Đọc sách ít hơn HS Âm nhạc <strong>3 bạn</strong><br>
+    • Lớp 3B: HS Thể dục = HS Vẽ − <strong>1</strong><br>
+    • Lớp 3B: HS Âm nhạc = HS Cờ vua + <strong>3</strong><br>
+    • Lớp 3B: HS Cờ vua là số nhỏ nhất trong bảng<br>
+    • Lớp 3C: HS Thể dục = HS Âm nhạc = <strong>14</strong><br>
+    • Lớp 3C: HS Đọc sách = HS Vẽ + <strong>3</strong>`;
+  document.getElementById("gameHintBox").innerHTML='👆 Bấm vào ô <strong style="color:#E65100">?</strong> (màu vàng) rồi chọn số phù hợp bên dưới!';
+}
+
+function selectBlank(id){
+  // deselect previous
+  if(selectedBlank){
+    const prev=document.getElementById(selectedBlank);
+    if(prev&&!prev.classList.contains("filled"))prev.style.outline="";
+  }
+  selectedBlank=id;
+  const el=document.getElementById(id);
+  if(el)el.style.outline="4px solid #E65100";
+}
+
+function fillBlank(val){
+  if(!selectedBlank)return;
+  const el=document.getElementById(selectedBlank);
+  if(!el||el.classList.contains("filled"))return;
+  const correct=allGameAnswers[selectedBlank];
+  if(val===correct){
+    el.textContent=val;el.classList.remove("blank-cell");el.classList.add("filled");
+    el.style.outline="";el.style.color="#2E7D32";el.style.fontWeight="800";
+    // remove used chip
+    const chips2=document.querySelectorAll(`[id^="chip_${val}_"]`);
+    for(const c of chips2){if(!c.classList.contains("used")){c.classList.add("used");break;}}
+    gmFilled++;playCorrect();
+    document.getElementById("gameScore").textContent=`✅ ${gmFilled}/${gmTotal}`;
+    if(gmFilled===gmTotal){launchConfetti();playWin();setTimeout(()=>{document.getElementById("gameHintBox").innerHTML='🏆 <strong>Xuất sắc! Bạn đã hoàn thành bảng!</strong>';},400);}
+    selectedBlank=null;
+  } else {
+    el.classList.add("wrong-cell");el.style.outline="4px solid #C62828";
+    playWrong();setTimeout(()=>{el.classList.remove("wrong-cell");el.style.outline="4px solid #E65100";},400);
+  }
+}
+initGame();
+</script>
+</body>
+</html>
